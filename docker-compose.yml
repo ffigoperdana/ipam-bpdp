@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  phpipam-db:
+    image: mariadb:10.6
+    container_name: phpipam-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "ipambpdp2026"
+      MYSQL_DATABASE: "phpipam"
+      MYSQL_USER: "phpipam"
+      MYSQL_PASSWORD: "bpdp2026"
+    volumes:
+      - phpipam_db_data:/var/lib/mysql
+
+  phpipam-web:
+    image: phpipam/phpipam-www:latest
+    container_name: phpipam-web
+    restart: unless-stopped
+    depends_on:
+      - phpipam-db
+    ports:
+      - "8080:80"
+    environment:
+      TZ: "Asia/Jakarta"
+      IPAM_DATABASE_HOST: "phpipam-db"
+      IPAM_DATABASE_PASS: "bpdp2026"
+      IPAM_DATABASE_WEBHOST: "%"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - phpipam_logo:/phpipam/css/images/logo
+
+  phpipam-cron:
+    image: phpipam/phpipam-cron:latest
+    container_name: phpipam-cron
+    restart: unless-stopped
+    depends_on:
+      - phpipam-db
+    environment:
+      TZ: "Asia/Jakarta"
+      IPAM_DATABASE_HOST: "phpipam-db"
+      IPAM_DATABASE_PASS: "bpdp2026"
+      SCAN_INTERVAL: "1h"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+volumes:
+  phpipam_db_data:
+  phpipam_logo:
